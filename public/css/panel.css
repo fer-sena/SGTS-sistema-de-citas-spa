@@ -85,6 +85,9 @@ label { font-weight: 600 !important; color: #555; }
 
 /* ---------- Encabezado y tarjetas ---------- */
 .page-title { font-weight: 700; font-size: 1.6rem; margin: 0; }
+.back-link { display: inline-flex; align-items: center; margin-bottom: .75rem; color: var(--muted); font-weight: 600; font-size: .9rem; }
+.back-link:hover { color: var(--primary); text-decoration: none; }
+.data-label { width: 90px; flex-shrink: 0; color: var(--muted); }
 .page-subtitle { color: var(--muted); margin: 0; }
 .card { border: 0; border-radius: var(--radius); box-shadow: var(--shadow); }
 .card-header { background: transparent; border-bottom: 1px solid var(--border); padding: 1rem 1.25rem; }
