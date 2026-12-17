@@ -23,3 +23,7 @@ Route::post('/admin/usuarios', [App\Http\Controllers\UsuarioController::class, '
 ->middleware('auth');
 Route::get('/admin/usuarios/{id}', [App\Http\Controllers\UsuarioController::class, 'show'])->name('admin.usuarios.show')
 ->middleware('auth');
+Route::put('/admin/usuarios/{id}', [App\Http\Controllers\UsuarioController::class, 'update'])->name('admin.usuarios.update')
+->middleware('auth');
+Route::delete('/admin/usuarios/{id}', [App\Http\Controllers\UsuarioController::class, 'destroy'])->name('admin.usuarios.destroy')
+->middleware('auth');

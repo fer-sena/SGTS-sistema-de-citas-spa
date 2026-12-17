@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="{{url('plugins/datatables-responsive/css/responsive.bootstrap4.min.css')}}">
   <link rel="stylesheet" href="{{url('plugins/datatables-buttons/css/buttons.bootstrap4.min.css')}}">
   <link rel="stylesheet" href="{{url('dist/css/adminlte.min.css')}}">
-  <link rel="stylesheet" href="{{url('css/panel.css')}}">
+  <link rel="stylesheet" href="{{ url('css/panel.css') }}?v={{ filemtime(public_path('css/panel.css')) }}">
   <!-- alertas weet alert 2 -->
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>

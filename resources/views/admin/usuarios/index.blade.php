@@ -19,7 +19,7 @@
 
   {{-- Lista de usuarios --}}
   <div class="card mb-3">
-    <div class="card-header"><h3 class="card-title mb-0">Equipo</h3></div>
+    <!-- <div class="card-header"><h3 class="card-title mb-0">Equipo</h3></div> -->
     <div class="card-body">
       <table id="tabla-usuarios" class="table table-hover w-100">
         <thead>
@@ -55,10 +55,20 @@
                         data-url="{{ route('admin.usuarios.show', $user->id) }}">
                   <i class="fas fa-eye"></i>
                 </button>
-                <button type="button" class="btn btn-icon ml-1" title="Editar">
+                <button type="button" class="btn btn-icon ml-1" title="Editar"
+                        data-toggle="modal" data-target="#modal-editar"
+                        data-id="{{ $user->id }}"
+                        data-name="{{ $user->name }}"
+                        data-email="{{ $user->email }}"
+                        data-me="{{ $user->id === Auth::id() ? '1' : '0' }}"
+                        data-url="{{ route('admin.usuarios.update', $user->id) }}">
                   <i class="fas fa-pen"></i>
                 </button>
-                <button type="button" class="btn btn-icon btn-icon-danger ml-1" title="Borrar">
+                <button type="button" class="btn btn-icon btn-icon-danger ml-1 btn-eliminar" title="Borrar"
+                        data-name="{{ $user->name }}"
+                        data-email="{{ $user->email }}"
+                        data-me="{{ $user->id === Auth::id() ? '1' : '0' }}"
+                        data-url="{{ route('admin.usuarios.destroy', $user->id) }}">
                   <i class="fas fa-trash"></i>
                 </button>
               </td>
@@ -81,13 +91,13 @@
         <div class="modal-body">
           <div class="form-group">
             <label for="name">Nombre</label>
-            <input type="text" id="name" name="name" value="{{ old('name') }}"
+            <input type="text" id="name" name="name" value="{{ $errors->editar->any() ? '' : old('name') }}"
                    class="form-control @error('name') is-invalid @enderror" required>
             @error('name') <div class="invalid-feedback">{{ $message }}</div> @enderror
           </div>
           <div class="form-group">
             <label for="email">Correo</label>
-            <input type="email" id="email" name="email" value="{{ old('email') }}"
+            <input type="email" id="email" name="email" value="{{ $errors->editar->any() ? '' : old('email') }}"
                    class="form-control @error('email') is-invalid @enderror" required>
             @error('email') <div class="invalid-feedback">{{ $message }}</div> @enderror
           </div>
@@ -122,6 +132,73 @@
     </div>
   </div>
 
+
+  
+  <form id="form-eliminar" method="POST" action="#" class="d-none">
+    @csrf
+    @method('DELETE')
+  </form>
+
+  {{-- Modal: editar usuario --}}
+  @php
+    $errEditar = $errors->editar;
+    $idEditar  = old('usuario_id');
+  @endphp
+  <div class="modal fade" id="modal-editar" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <form class="modal-content" method="POST" id="form-editar"
+            action="{{ $idEditar ? route('admin.usuarios.update', $idEditar) : '#' }}">
+        @csrf
+        @method('PUT')
+        <input type="hidden" name="usuario_id" id="editar-id" value="{{ $idEditar }}">
+
+        <div class="modal-header">
+          <h5 class="modal-title font-weight-bold">Editar usuario</h5>
+          <button type="button" class="close" data-dismiss="modal">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="editar-name">Nombre</label>
+            <input type="text" id="editar-name" name="name" value="{{ $errEditar->any() ? old('name') : '' }}"
+                   class="form-control {{ $errEditar->has('name') ? 'is-invalid' : '' }}" required>
+            @error('name', 'editar') <div class="invalid-feedback">{{ $message }}</div> @enderror
+          </div>
+          <div class="form-group">
+            <label for="editar-email">Correo</label>
+            <input type="email" id="editar-email" name="email" value="{{ $errEditar->any() ? old('email') : '' }}"
+                   class="form-control {{ $errEditar->has('email') ? 'is-invalid' : '' }}" required>
+            @error('email', 'editar') <div class="invalid-feedback">{{ $message }}</div> @enderror
+          </div>
+
+          {{-- Contraseña--}}
+          <div id="editar-clave-box">
+            <button type="button" class="btn btn-light" data-toggle="collapse" data-target="#cambiar-clave">
+              <i class="fas fa-key mr-1"></i> Cambiar contraseña
+            </button>
+
+            <div id="cambiar-clave" class="collapse {{ $errEditar->has('password') ? 'show' : '' }} mt-3">
+              <div class="form-row">
+                <div class="form-group col-sm-6 mb-0">
+                  <label for="editar-password">Nueva contraseña</label>
+                  <input type="password" id="editar-password" name="password" minlength="8"
+                         class="form-control {{ $errEditar->has('password') ? 'is-invalid' : '' }}">
+                  @error('password', 'editar') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                </div>
+                <div class="form-group col-sm-6 mb-0">
+                  <label for="editar-password_confirmation">Confirmar nueva</label>
+                  <input type="password" id="editar-password_confirmation" name="password_confirmation" class="form-control">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar cambios</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <div class="modal fade" id="modal-ver" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
@@ -164,8 +241,8 @@
       $('#tabla-usuarios').DataTable({
         responsive: true,
         autoWidth: false,
-        pageLength: 10,
-        lengthMenu: [10, 25, 50, 100],
+        pageLength: 7,
+        lengthMenu: [7, 20, 50, 100],
         order: [[0, 'asc']],
         columnDefs: [
           { targets: -1, orderable: false, searchable: false } 
@@ -202,6 +279,66 @@
       $('#ver-me').toggleClass('d-none', btn.data('me') != 1);
       $('#ver-url').attr('href', btn.data('url'));
     });
+
+ 
+    $('#modal-editar').on('show.bs.modal', function (e) {
+      if (!e.relatedTarget) return; 
+      const btn  = $(e.relatedTarget);
+      const form = $('#form-editar');
+
+      form.attr('action', btn.data('url'));
+      $('#editar-id').val(btn.data('id'));
+      $('#editar-name').val(btn.data('name'));
+      $('#editar-email').val(btn.data('email'));
+
+  
+      form.find('.is-invalid').removeClass('is-invalid');
+      form.find('.invalid-feedback').remove();
+      form.find('input[type=password]').val('');
+      $('#cambiar-clave').collapse('hide');
+    });
+
+    
+    $(document).on('click', '.btn-eliminar', function () {
+      const btn = $(this);
+
+
+      const nombre = $('<span>').text(btn.data('name')).html();
+      const correo = $('<span>').text(btn.data('email')).html();
+      const inicial = $('<span>').text(String(btn.data('name')).charAt(0).toUpperCase()).html();
+      const esYo = btn.data('me') == 1;
+
+      Swal.fire({
+        customClass: { popup: 'swal-eliminar' },  
+        icon: 'error',
+        iconHtml: '<i class="fas fa-trash-alt"></i>',
+        title: esYo
+          ? '¿Seguro que quieres eliminar tu propia cuenta?'
+          : '¿Seguro que quieres eliminar a ' + nombre + '?',
+        html:
+          '<div class="borrar-usuario">' +
+            '<span class="avatar">' + inicial + '</span>' +
+            '<div><strong>' + nombre + (esYo ? ' <small>(tú)</small>' : '') + '</strong>' +
+            '<small class="d-block text-muted">' + correo + '</small></div>' +
+          '</div>' +
+          '<div class="borrar-aviso"><i class="fas fa-exclamation-triangle mr-1"></i>' +
+            (esYo
+              ? 'Se cerrará tu sesión y no podrás volver a entrar con esta cuenta. Esta acción no se puede deshacer.'
+              : 'Se borrará su cuenta y no podrá volver a entrar. Esta acción no se puede deshacer.') +
+          '</div>',
+        showCancelButton: true,
+        confirmButtonText: '<i class="fas fa-trash-alt mr-1"></i> Sí, eliminar',
+        cancelButtonText: 'Cancelar',
+        confirmButtonColor: '#dc3545',
+        cancelButtonColor: '#8a8380',
+        reverseButtons: true,
+        focusCancel: true  
+      }).then(function (result) {
+        if (result.isConfirmed) {
+          $('#form-eliminar').attr('action', btn.data('url')).submit();
+        }
+      });
+    });
   </script>
 @endpush
 
@@ -224,6 +361,14 @@
   @push('scripts')
     <script>
       $(function () { $('#modal-usuario').modal('show'); });
+    </script>
+  @endpush
+@endif
+
+@if ($errors->editar->any())
+  @push('scripts')
+    <script>
+      $(function () { $('#modal-editar').modal('show'); });
     </script>
   @endpush
 @endif
